@@ -1,0 +1,69 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Appointments | PawPoint{% endblock %}
+{% block description %}Appointments booked at PawPoint.{% endblock %}
+
+{% block content %}
+      <section>
+        <h1>{% if see_all %}All bookings{% else %}My bookings{% endif %}</h1>
+        <p>Showing {{ bookings|length }} of {{ total }} booking{{ total|pluralize }}.
+          {% if not see_all %}<a class="btn" href="{% url 'appointment' %}">New booking</a>{% endif %}</p>
+
+        <form action="{% url 'booking_list' %}" method="get" class="filter-bar">
+          <div class="field">
+            <label for="q">Search pet or owner</label>
+            <input type="search" id="q" name="q" value="{{ q }}" placeholder="e.g. Bruno">
+          </div>
+          <div class="field">
+            <label for="service-filter">Service</label>
+            <select id="service-filter" name="service">
+              <option value="">All services</option>
+              {% for s in service_choices %}
+              <option value="{{ s.pk }}"{% if s.pk|stringformat:"s" == selected_service %} selected{% endif %}>{{ s.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit">Search</button>
+          <a class="btn" href="{% url 'booking_list' %}">Reset</a>
+        </form>
+      </section>
+
+      <section>
+        <div style="overflow-x:auto">
+        <table>
+          <caption>Saved bookings</caption>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              {% if see_all %}<th scope="col">Owner</th>{% endif %}
+              <th scope="col">Pet</th>
+              <th scope="col">Service</th>
+              <th scope="col">When</th>
+              <th scope="col">Status</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bookings %}
+            <tr>
+              <th scope="row">{{ b.pk }}</th>
+              {% if see_all %}<td>{{ b.pet.owner.username }}</td>{% endif %}
+              <td>{{ b.pet.name }} ({{ b.pet.get_species_display }})</td>
+              <td>{{ b.service.name }}</td>
+              <td>{{ b.visit_date|date:"j M Y" }}, {{ b.visit_time|time:"g:i a" }}</td>
+              <td>{{ b.display_status }}</td>
+              <td>
+                <a href="{% url 'booking_detail' b.pk %}">View</a>
+                {% if see_all or b.customer_can_change %}| <a href="{% url 'booking_edit' b.pk %}">Edit</a>{% endif %}
+                {% if b.status == 'Booked' and see_all or b.customer_can_change %}| <a href="{% url 'booking_cancel' b.pk %}">Cancel</a>{% endif %}
+                {% if see_all %}| <a href="{% url 'booking_delete' b.pk %}">Delete</a>{% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="{% if see_all %}7{% else %}6{% endif %}">No bookings found.{% if not see_all %} <a href="{% url 'appointment' %}">Make the first one.</a>{% endif %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        </div>
+      </section>
+{% endblock %}

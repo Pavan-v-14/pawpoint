@@ -1,0 +1,17 @@
+<table>
+  <caption>Opening hours</caption>
+  <thead>
+    <tr>
+      <th scope="col">Day</th>
+      <th scope="col">Hours</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in hours %}
+    <tr>
+      <th scope="row">{{ row.day }}</th>
+      <td>{{ row.hours }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>

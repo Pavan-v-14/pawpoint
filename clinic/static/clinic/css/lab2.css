@@ -1,0 +1,52 @@
+/* Lab 2 additions. Loaded after style.css so it only adds new rules. */
+.error-msg { color: #b3261e; font-size: .9em; margin: .25em 0 0; }
+.invalid { border-color: #b3261e !important; outline-color: #b3261e; }
+.success-msg { color: #1b6b3a; font-weight: 600; }
+.form-status { color: #b3261e; font-weight: 600; }
+.form-status:empty { display: none; }
+
+.estimate { background: #eef7f0; border-left: 4px solid #1b6b3a; padding: .6em .9em; margin: .5em 0 1em; }
+.estimate[hidden], [hidden] { display: none !important; }
+
+#reason-count.warn { color: #b3261e; }
+
+.summary { border: 2px solid #1b6b3a; border-radius: 8px; padding: 1em 1.25em; background: #f6fbf7; }
+.summary:focus { outline: 3px solid #1b6b3a; }
+.summary dl { display: grid; grid-template-columns: max-content 1fr; gap: .4em 1.25em; }
+.summary dt { font-weight: 700; }
+.summary dd { margin: 0; }
+
+.open-status { display: inline-block; padding: .25em .7em; border-radius: 999px; font-size: .9em; font-weight: 600; }
+.open-status.is-open { background: #dff3e4; color: #14532d; }
+.open-status.is-closed { background: #fde7e5; color: #8c1d18; }
+tr.today th, tr.today td { background: #fff6d6; font-weight: 700; }
+
+.filter-bar { display: flex; flex-wrap: wrap; gap: 1em; align-items: flex-end; margin: 1em 0; }
+.filter-bar .field { margin: 0; }
+.filter-count { margin: 0; font-weight: 600; }
+.empty-row td { text-align: center; font-style: italic; }
+
+#calculator label { display: flex; gap: .5em; align-items: center; padding: .3em 0; }
+.calc-fee { margin-left: auto; font-weight: 600; }
+#calc-list { max-width: 32em; }
+.calc-total { font-size: 1.2em; }
+
+/* Lab 5: messages and booking pages */
+.messages { list-style: none; padding: 0; margin: 0 0 1em; }
+.messages li { padding: .6em .9em; border-left: 4px solid #1b6b3a; background: #eef7f0; margin-bottom: .5em; }
+.messages li.error { border-left-color: #b3261e; background: #fde7e5; }
+
+/* Lab 6: login bar, forms and dashboards */
+.auth-bar { margin: .5em 0 0; font-size: .95em; }
+.inline-form { display: inline; }
+.inline-form button { padding: 2px 10px; font-size: .9em; }
+.errorlist { color: #b3261e; list-style: none; padding: 0; margin: .25em 0; }
+.helptext { display: block; font-size: .85em; }
+.stats { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .75em; }
+.stats li { border: 1px solid black; border-radius: 8px; padding: .6em 1em; }
+.stats strong { font-size: 1.4em; display: block; }
+
+/* Lab 7: welcome strip and session info page */
+.prefs { margin: .5em 0; font-size: .9em; }
+.welcome { margin-bottom: 1em; }
+.session-box { border: 1px solid black; border-radius: 8px; padding: .75em 1em; margin-bottom: 1em; }

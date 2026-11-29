@@ -1,0 +1,51 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Manage Services | PawPoint Admin{% endblock %}
+{% block description %}Add, edit and delete clinic services.{% endblock %}
+
+{% block content %}
+      <section>
+        <h1>Manage services</h1>
+        <p>{{ services|length }} service{{ services|length|pluralize }}. Changes show on the public fee list straight away.
+          <a class="btn" href="{% url 'service_add' %}">Add a service</a></p>
+      </section>
+
+      <section>
+        <div style="overflow-x:auto">
+        <table>
+          <caption>All services</caption>
+          <thead>
+            <tr>
+              <th scope="col">Service</th>
+              <th scope="col">Category</th>
+              <th scope="col">Suitable for</th>
+              <th scope="col" class="num">Time (min)</th>
+              <th scope="col" class="num">Fee (&#8377;)</th>
+              <th scope="col" class="num">Doctors</th>
+              <th scope="col" class="num">Bookings</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in services %}
+            <tr>
+              <th scope="row">{{ s.name }}</th>
+              <td>{{ s.category }}</td>
+              <td>{{ s.suitable_for|default:"-" }}</td>
+              <td class="num">{{ s.duration_minutes }}</td>
+              <td class="num">{{ s.fee_display }}</td>
+              <td class="num">{{ s.vet_count }}</td>
+              <td class="num">{{ s.booking_count }}</td>
+              <td>
+                <a href="{% url 'service_edit' s.pk %}">Edit</a> |
+                <a href="{% url 'service_delete' s.pk %}">Delete</a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="8">No services yet. <a href="{% url 'service_add' %}">Add the first one.</a></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        </div>
+      </section>
+{% endblock %}

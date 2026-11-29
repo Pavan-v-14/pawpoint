@@ -1,0 +1,49 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Manage Doctors | PawPoint Admin{% endblock %}
+{% block description %}Add, edit and delete clinic doctors.{% endblock %}
+
+{% block content %}
+      <section>
+        <h1>Manage doctors</h1>
+        <p>{{ vets|length }} doctor{{ vets|length|pluralize }}.
+          <a class="btn" href="{% url 'vet_add' %}">Add a doctor</a></p>
+      </section>
+
+      <section>
+        <div style="overflow-x:auto">
+        <table>
+          <caption>All doctors</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Speciality</th>
+              <th scope="col">Email</th>
+              <th scope="col">Phone</th>
+              <th scope="col">Services performed</th>
+              <th scope="col" class="num">Bookings</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for v in vets %}
+            <tr>
+              <th scope="row">{{ v.name }}</th>
+              <td>{{ v.speciality }}</td>
+              <td>{{ v.email|default:"-" }}</td>
+              <td>{{ v.phone|default:"-" }}</td>
+              <td>{% for s in v.services.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% empty %}All services{% endfor %}</td>
+              <td class="num">{{ v.booking_count }}</td>
+              <td>
+                <a href="{% url 'vet_edit' v.pk %}">Edit</a> |
+                <a href="{% url 'vet_delete' v.pk %}">Delete</a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7">No doctors yet. <a href="{% url 'vet_add' %}">Add the first one.</a></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        </div>
+      </section>
+{% endblock %}

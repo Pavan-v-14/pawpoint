@@ -1,0 +1,117 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}{% if booking %}Edit Booking #{{ booking.pk }}{% else %}Book an Appointment{% endif %} | PawPoint{% endblock %}
+{% block description %}Book a veterinary or grooming appointment for your pet at PawPoint.{% endblock %}
+
+{% block content %}
+      <section>
+        <h1>{% if booking %}Edit booking #{{ booking.pk }}{% else %}Book an appointment{% endif %}</h1>
+        <p>Fill in the form and we will email you a confirmation. Fields marked <span class="required">*</span> are required.</p>
+      </section>
+
+      <section id="booking">
+        <h2>Booking form</h2>
+        {% if form.errors %}
+        <p class="form-status">Please fix the errors marked below.</p>
+        {% endif %}
+        <form action="{{ request.path }}" method="post">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          <fieldset>
+            <legend>Your pet</legend>
+
+            <div class="field">
+              <label for="pet">Pet <span class="required">*</span></label>
+              {{ form.pet }}
+              {% for e in form.pet.errors %}<p class="error-msg">{{ e }}</p>{% endfor %}
+              <p class="hint">Pet not listed? <a href="{% url 'pet_add' %}">Add a pet</a> first.</p>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Visit details</legend>
+
+            <div class="field">
+              <label for="service">Service <span class="required">*</span></label>
+              <select id="service" name="service" required>
+                <option value="">Choose a service</option>
+                {% regroup services by category as service_groups %}
+                {% for group in service_groups %}
+                <optgroup label="{{ group.grouper }}">
+                  {% for s in group.list %}
+                  <option value="{{ s.pk }}"{% if form.service.value|stringformat:"s" == s.pk|stringformat:"s" %} selected{% endif %}>{{ s.name }}</option>
+                  {% endfor %}
+                </optgroup>
+                {% endfor %}
+              </select>
+              {% for e in form.service.errors %}<p class="error-msg">{{ e }}</p>{% endfor %}
+            </div>
+            <div class="estimate" id="fee-estimate" aria-live="polite" hidden></div>
+            <div class="field" data-vets-url="{% url 'api_vets' %}">
+              <label for="vet">Preferred vet</label>
+              {{ form.vet }}
+              <p class="hint" id="vet-note"></p>
+              {% for e in form.vet.errors %}<p class="error-msg">{{ e }}</p>{% endfor %}
+            </div>
+            <div class="field">
+              <label for="visit-date">Preferred date <span class="required">*</span></label>
+              {{ form.visit_date }}
+              {% for e in form.visit_date.errors %}<p class="error-msg">{{ e }}</p>{% endfor %}
+            </div>
+            <div class="field">
+              <label for="visit-time">Preferred time <span class="required">*</span></label>
+              <span id="taken-config" hidden data-url="{% url 'api_taken_slots' %}" data-exclude="{{ booking.pk|default:'' }}"></span>
+              {{ form.visit_time }}
+              {% for e in form.visit_time.errors %}<p class="error-msg">{{ e }}</p>{% endfor %}
+            </div>
+            <div class="field">
+              <label for="contact-phone">Contact phone <span class="required">*</span></label>
+              {{ form.contact_phone }}
+              {% for e in form.contact_phone.errors %}<p class="error-msg">{{ e }}</p>{% endfor %}
+            </div>
+            <div class="field">
+              <label for="reason">Anything we should know?</label>
+              {{ form.notes }}
+              {% for e in form.notes.errors %}<p class="error-msg">{{ e }}</p>{% endfor %}
+              <p class="hint" id="reason-count">0 / 300 characters</p>
+              <p class="hint">If your pet is in pain or struggling to breathe, please phone us instead of using this form.</p>
+            </div>
+            <div class="field choices">
+              <label>{{ form.reminders }} Email me vaccination and check-up reminders</label>
+              <label>{{ form.terms }} I agree to the cancellation policy <span class="required">*</span></label>
+              {% for e in form.terms.errors %}<p class="error-msg">{{ e }}</p>{% endfor %}
+            </div>
+          </fieldset>
+
+          <p>
+            <button type="submit">{% if booking %}Save changes{% else %}Confirm booking{% endif %}</button>
+            <button type="reset">Clear form</button>
+            {% if booking %}<a class="btn" href="{% url 'booking_detail' booking.pk %}">Cancel</a>{% endif %}
+          </p>
+        </form>
+      </section>
+
+      <aside>
+        <section>
+          <h2>Clinic hours</h2>
+          {% include 'clinic/hours_table.html' %}
+        </section>
+        <section>
+          <h2>Please bring</h2>
+          <ul>
+            {% for item in bring_list %}
+            <li>{{ item }}</li>
+            {% endfor %}
+          </ul>
+          <p>Check <a href="{% url 'services' %}#fees">the fee list</a> before you book.</p>
+        </section>
+        <section class="notice">
+          <h3>Emergency?</h3>
+          <p>Call <a href="tel:{{ clinic.phone_link }}">{{ clinic.phone }}</a> now.</p>
+        </section>
+      </aside>
+{% endblock %}
+
+{% block data %}
+{{ services_data|json_script:"services-data" }}
+{% endblock %}

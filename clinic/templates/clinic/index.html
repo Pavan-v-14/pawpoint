@@ -1,0 +1,99 @@
+{% extends 'clinic/base.html' %}
+{% load static %}
+
+{% block title %}PawPoint | Pet Care &amp; Veterinary Appointments{% endblock %}
+{% block description %}PawPoint is a pet care and veterinary clinic. Book check-ups, vaccinations and grooming online.{% endblock %}
+
+{% block content %}
+      <section class="notice welcome">
+        <p>
+          {% if user.is_authenticated %}
+            Welcome back, <strong>{{ user.username }}</strong>!
+            {% if previous_login %}Your previous login was on <strong>{{ previous_login }}</strong>.
+            {% elif first_login %}This is your first login.{% endif %}
+          {% elif last_visit %}
+            Welcome back! Your last visit from this browser was on <strong>{{ last_visit }}</strong>.
+          {% else %}
+            Welcome to PawPoint!
+          {% endif %}
+          You have opened this page {{ visits }} time{{ visits|pluralize }} in this session.
+        </p>
+      </section>
+      <!-- Hero -->
+      <section id="hero">
+        <header>
+          <h1>Kind, careful vet care for the pets who share your home</h1>
+          <p>PawPoint is a neighbourhood clinic for dogs, cats and small pets. Book a check-up, vaccination or grooming visit online in about two minutes.</p>
+          {% if service_count %}
+          <p>Choose from {{ service_count }} service{{ service_count|pluralize }}, with fees starting at &#8377;{{ min_fee }}.</p>
+          {% endif %}
+          <p>
+            {% if is_admin_user %}
+            <a class="btn" href="{% url 'admin_dashboard' %}">Go to admin dashboard</a>
+            {% else %}
+            <a class="btn" href="{% url 'appointment' %}">Book an appointment</a>
+            {% endif %}
+            <a class="btn" href="{% url 'services' %}">View services and fees</a>
+          </p>
+        </header>
+        <figure>
+          <img src="{% static 'clinic/images/hero-pets.svg' %}" alt="Illustration of a friendly brown dog and a grey cat sitting side by side" width="400" height="460">
+          <figcaption>Dogs, cats and small pets are all welcome.</figcaption>
+        </figure>
+      </section>
+
+      <section id="why">
+        <h2>Why families choose PawPoint</h2>
+        <ul>
+          {% for item in highlights %}
+          <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+        <p>Not sure which visit your pet needs? Read the <a href="{% url 'services' %}#fees">fee list</a> {% if not is_admin_user %}or <a href="{% url 'appointment' %}">send us a booking request</a> and we will suggest the right one.{% endif %}</p>
+      </section>
+      {% if not is_admin_user %}
+      <section id="how-it-works">
+        <h2>How booking works</h2>
+        <ol>
+          {% for step in steps %}
+          <li>{{ step }}</li>
+          {% endfor %}
+        </ol>
+      </section>
+      {% endif %}
+      <section id="services-glance">
+        <h2>Our most-booked services</h2>
+        {% for item in featured %}
+        <article>
+          <figure>
+            <img src="{% static 'clinic/images/'|add:item.image %}" alt="{{ item.alt }}" width="320" height="200">
+          </figure>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.text }}</p>
+          <p><a href="{% url 'services' %}#{{ item.anchor }}">Details and fees</a></p>
+        </article>
+        {% endfor %}
+      </section>
+
+      <aside>
+        <section>
+          <h2>Clinic hours</h2>
+          {% include 'clinic/hours_table.html' %}
+        </section>
+        <section class="notice">
+          <h3>Is it an emergency?</h3>
+          <p>If your pet is bleeding, struggling to breathe or has collapsed, call us straight away on <a href="tel:{{ clinic.phone_link }}">{{ clinic.phone }}</a>.</p>
+        </section>
+        <section>
+          {% if not is_admin_user %}<h2>Get pet care tips</h2>
+          <form action="#" method="post">
+            {% csrf_token %}
+            <div class="field">
+              <label for="news-email">Email address</label>
+              <input type="email" id="news-email" name="news_email" placeholder="you@example.com" required="">
+            </div>
+            <button type="submit">Send me tips</button>
+          </form>{% endif %}
+        </section>
+      </aside>
+{% endblock %}

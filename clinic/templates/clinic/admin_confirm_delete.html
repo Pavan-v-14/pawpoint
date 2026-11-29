@@ -1,0 +1,17 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}{{ title }} | PawPoint Admin{% endblock %}
+{% block description %}Confirm a delete.{% endblock %}
+
+{% block content %}
+      <section class="notice">
+        <h1>{{ title }}</h1>
+        <p>{{ message }} This cannot be undone.</p>
+        {% if warning %}<p><strong>{{ warning }}</strong></p>{% endif %}
+        <form method="post">
+          {% csrf_token %}
+          <button type="submit">Yes, delete</button>
+          <a class="btn" href="{% url cancel_url %}">No, keep it</a>
+        </form>
+      </section>
+{% endblock %}

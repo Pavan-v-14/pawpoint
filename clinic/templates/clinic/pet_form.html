@@ -1,0 +1,47 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}{% if pet %}Edit {{ pet.name }}{% else %}Add a Pet{% endif %} | PawPoint{% endblock %}
+{% block description %}Add or edit a pet at PawPoint.{% endblock %}
+
+{% block content %}
+      <section>
+        <h1>{% if pet %}Edit {{ pet.name }}{% else %}Add a pet{% endif %}</h1>
+        <form method="post">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          <fieldset>
+            <legend>Pet details</legend>
+
+            <div class="field">
+              <label for="{{ form.name.id_for_label }}">Name <span class="required">*</span></label>
+              {{ form.name }}
+              {% for e in form.name.errors %}<p class="error-msg">{{ e }}</p>{% endfor %}
+            </div>
+            <div class="field">
+              <label for="{{ form.species.id_for_label }}">Species <span class="required">*</span></label>
+              {{ form.species }}
+              {% for e in form.species.errors %}<p class="error-msg">{{ e }}</p>{% endfor %}
+            </div>
+            <div class="field">
+              <label for="{{ form.breed.id_for_label }}">Breed</label>
+              {{ form.breed }}
+              {% for e in form.breed.errors %}<p class="error-msg">{{ e }}</p>{% endfor %}
+            </div>
+            <div class="field">
+              <label for="{{ form.age_years.id_for_label }}">Age in years</label>
+              {{ form.age_years }}
+              {% for e in form.age_years.errors %}<p class="error-msg">{{ e }}</p>{% endfor %}
+            </div>
+            <div class="field">
+              <label for="{{ form.sex.id_for_label }}">Sex</label>
+              {{ form.sex }}
+              {% for e in form.sex.errors %}<p class="error-msg">{{ e }}</p>{% endfor %}
+            </div>
+          </fieldset>
+          <p>
+            <button type="submit">{% if pet %}Save changes{% else %}Add pet{% endif %}</button>
+            <a class="btn" href="{% url 'pet_list' %}">Cancel</a>
+          </p>
+        </form>
+      </section>
+{% endblock %}

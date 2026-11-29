@@ -1,0 +1,159 @@
+{% extends 'clinic/base.html' %}
+{% load static %}
+
+{% block title %}Services and Fees | PawPoint{% endblock %}
+{% block description %}Services, fees and vaccination guide at PawPoint pet care and veterinary clinic.{% endblock %}
+
+{% block content %}
+      <section>
+        <h1>Services and fees</h1>
+        <p>Everything we offer, what it costs and how long it takes.</p>
+        <nav>
+          <ul>
+            <li><a href="#checkups">Check-ups</a></li>
+            <li><a href="#vaccination">Vaccination</a></li>
+            <li><a href="#grooming">Grooming</a></li>
+            <li><a href="#fees">Fee list</a></li>
+            <li><a href="#schedule">Vaccine guide</a></li>
+            <li><a href="#team">Our vets</a></li>
+          </ul>
+        </nav>
+      </section>
+
+      <section id="what-we-offer">
+        <h2>What we offer</h2>
+        {% for offer in offers %}
+        <article id="{{ offer.id }}">
+          <figure>
+            <img src="{% static 'clinic/images/'|add:offer.image %}" alt="{{ offer.alt }}" width="320" height="200">
+            <figcaption>{{ offer.caption }}</figcaption>
+          </figure>
+          <h3>{{ offer.title }}</h3>
+          <p>{{ offer.intro }}</p>
+          <ul>
+            {% for point in offer.points %}
+            <li>{{ point }}</li>
+            {% endfor %}
+          </ul>
+          {% if offer.link %}
+          <p><a href="{{ offer.link.url }}" target="_blank" rel="noopener">{{ offer.link.text }}</a></p>
+          {% endif %}
+        </article>
+        {% endfor %}
+      </section>
+
+      <section id="fees">
+        <h2>Fee list</h2>
+        <table>
+          <caption>Standard fees in Indian rupees (&#8377;)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Service</th>
+              <th scope="col">Suitable for</th>
+              <th scope="col">Time</th>
+              <th scope="col" class="num">Fee (&#8377;)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in services %}
+            <tr data-group="{{ s.group }}">
+              <th scope="row">{{ s.name }}</th>
+              <td>{{ s.suitable_for }}</td>
+              <td>{{ s.duration_minutes }} min</td>
+              <td class="num">{{ s.fee_display }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">No services are listed right now.</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4">Medicines are charged separately. The vaccine brand can change the fee, and we confirm it with you before we start.</td>
+            </tr>
+          </tfoot>
+        </table>
+
+        {% if is_admin_user %}
+        <p><a class="btn" href="{% url 'service_manage' %}">Manage services</a></p>
+        {% else %}
+        <p><a class="btn" href="{% url 'appointment' %}">Book a service</a></p>
+        {% endif %}
+      </section>
+
+      {% if not is_admin_user %}
+      <section id="calculator">
+        <h2>Estimate your visit cost</h2>
+        <p>Tick the services you need to see the total fee and time.</p>
+        <div id="calc-list"></div>
+        <p class="calc-total">Total: <strong id="calc-total">&#8377;0</strong> for <span id="calc-count">0</span> service(s), about <span id="calc-time">0</span> minutes</p>
+        <p><button type="button" id="calc-clear">Clear selection</button></p>
+      </section>
+      {% endif %}
+
+      <section id="schedule">
+        <h2>Vaccine guide for puppies and kittens</h2>
+        <table>
+          <caption>A general guide. Your vet sets the exact dates for your pet.</caption>
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2">Age</th>
+              <th scope="colgroup" colspan="2" class="centre">Recommended vaccines</th>
+            </tr>
+            <tr>
+              <th scope="col">Puppies</th>
+              <th scope="col">Kittens</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in schedule %}
+            <tr>
+              <th scope="row">{{ row.age }}</th>
+              <td>{{ row.puppy }}</td>
+              <td>{{ row.kitten }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+
+      <section id="team">
+        <h2>Meet our vets</h2>
+        {% if is_admin_user %}<p><a class="btn" href="{% url 'vet_manage' %}">Manage doctors</a></p>{% endif %}
+        {% for vet in vets %}
+        <article>
+          <h3>{{ vet.name }}</h3>
+          <p>{{ vet.speciality }}</p>
+          <p>{{ vet.about }}</p>
+          <p class="hint"><strong>Performs:</strong> {% for s in vet.services.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% empty %}all services{% endfor %}</p>
+        </article>
+        {% endfor %}
+      </section>
+
+      <aside>
+        <section>
+          <h2>Before your visit</h2>
+          <ul>
+            {% for tip in tips %}
+            <li>{{ tip }}</li>
+            {% endfor %}
+          </ul>
+        </section>
+        <section>
+          <h2>Good to know</h2>
+          <dl>
+            {% for item in good_to_know %}
+            <dt>{{ item.term }}</dt>
+            <dd>{{ item.detail }}</dd>
+            {% endfor %}
+          </dl>
+        </section>
+        <section class="notice">
+          <h3>Emergency?</h3>
+          <p>Call <a href="tel:{{ clinic.phone_link }}">{{ clinic.phone }}</a> now. Do not wait for an online booking.</p>
+        </section>
+      </aside>
+{% endblock %}
+
+{% block data %}
+{{ services_data|json_script:"services-data" }}
+{% endblock %}

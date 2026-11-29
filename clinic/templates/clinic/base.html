@@ -1,0 +1,71 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{% block description %}{{ clinic.short_name }} pet care and veterinary clinic.{% endblock %}">
+    <title>{% block title %}{{ clinic.short_name }}{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'clinic/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'clinic/css/lab2.css' %}">
+    <link rel="stylesheet" href="{% static 'clinic/css/theme.css' %}">
+    <script src="{% static 'clinic/js/script.js' %}" defer></script>
+  </head>
+  <body>
+    <header>
+      <a href="{% url 'index' %}">
+        <img src="{% static 'clinic/images/logo-paw.svg' %}" alt="PawPoint paw-print logo" width="40" height="40">
+        <span>{{ clinic.short_name }}</span>
+      </a>
+      <nav>
+        <ul>
+          {% for link in nav_links %}
+          <li><a {% if request.resolver_match.url_name == link.url_name %}class="active" {% endif %}href="{% url link.url_name %}">{{ link.label }}</a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+      <div class="auth-bar">
+        {% if user.is_authenticated %}
+        Signed in as <strong>{{ user.username }}</strong>{% if user_role %} ({{ user_role }}){% endif %}
+        | <a href="{% url 'dashboard' %}">Dashboard</a>
+        | <form action="{% url 'logout' %}" method="post" class="inline-form">
+            {% csrf_token %}
+            <button type="submit">Logout</button>
+          </form>
+        {% else %}
+        <a href="{% url 'login' %}">Login</a> | <a href="{% url 'signup' %}">Sign up</a>
+        {% endif %}
+      </div>
+    </header>
+    <main id="top">
+      {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+        <li class="{{ message.tags }}" role="status">{{ message }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    {% block data %}{% endblock %}
+    <footer>
+      <address>
+        <strong>{{ clinic.name }}</strong><br>
+        {{ clinic.address }}<br>
+        Phone: <a href="tel:{{ clinic.phone_link }}">{{ clinic.phone }}</a><br>
+        Email: <a href="mailto:{{ clinic.email }}">{{ clinic.email }}</a>
+      </address>
+      <nav>
+        <ul>
+          {% for link in nav_links %}
+          <li><a href="{% url link.url_name %}">{{ link.label }}</a></li>
+          {% endfor %}
+          <li><a href="#top">Back to top</a></li>
+        </ul>
+      </nav>
+      <div class="prefs">
+        <a href="{% url 'session_info' %}">Session info</a>
+      </div>
+      <p><small>&copy; {% now "Y" %} {{ clinic.short_name }}. Pet Care &amp; Veterinary Appointment System.</small></p>
+    </footer>
+  </body>
+</html>

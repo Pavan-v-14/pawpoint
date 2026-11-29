@@ -1,0 +1,18 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Cancel Booking #{{ booking.pk }} | PawPoint{% endblock %}
+{% block description %}Confirm cancelling a booking at PawPoint.{% endblock %}
+
+{% block content %}
+      <section class="notice">
+        <h1>Cancel booking #{{ booking.pk }}?</h1>
+        <p>This will cancel the appointment for <strong>{{ booking.pet.name }}</strong>
+          ({{ booking.service.name }} on {{ booking.visit_date|date:"j M Y" }}, {{ booking.visit_time|time:"g:i a" }}).
+          The time becomes free for others, and the booking stays in your list marked Cancelled.</p>
+        <form action="{% url 'booking_cancel' booking.pk %}" method="post">
+          {% csrf_token %}
+          <button type="submit">Yes, cancel it</button>
+          <a class="btn" href="{% url 'booking_detail' booking.pk %}">No, keep it</a>
+        </form>
+      </section>
+{% endblock %}

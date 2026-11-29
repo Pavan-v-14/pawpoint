@@ -1,0 +1,52 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}My Visit Plan | PawPoint{% endblock %}
+{% block description %}The services you have picked for your visit.{% endblock %}
+
+{% block content %}
+      <section>
+        <h1>My visit plan</h1>
+        <p>The services you pick are remembered in your <strong>session</strong>, so you can see the total cost
+          before you book. You do not need to log in to use the plan.</p>
+
+        {% if services %}
+        <table>
+          <caption>Services in your plan</caption>
+          <thead>
+            <tr>
+              <th scope="col">Service</th>
+              <th scope="col">Time</th>
+              <th scope="col" class="num">Fee (&#8377;)</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in services %}
+            <tr>
+              <th scope="row">{{ s.name }}</th>
+              <td>{{ s.duration_minutes }} min</td>
+              <td class="num">{{ s.fee_display }}</td>
+              <td>
+                <a href="{% url 'appointment' %}?service={{ s.pk }}">Book this</a> |
+                <form action="{% url 'plan_remove' s.pk %}" method="post" class="inline-form">
+                  {% csrf_token %}
+                  <button type="submit">Remove</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p class="calc-total">Total: <strong>&#8377;{{ total_fee }}</strong> for {{ services|length }} service{{ services|length|pluralize }}, about {{ total_minutes }} minutes</p>
+        <div>
+          <form action="{% url 'plan_clear' %}" method="post" class="inline-form">
+            {% csrf_token %}
+            <button type="submit">Clear plan</button>
+          </form>
+          <a class="btn" href="{% url 'services' %}#fees">Add more services</a>
+        </div>
+        {% else %}
+        <p>Your plan is empty. <a href="{% url 'services' %}#fees">Pick services from the fee list.</a></p>
+        {% endif %}
+      </section>
+{% endblock %}

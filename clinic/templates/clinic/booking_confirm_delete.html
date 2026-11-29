@@ -1,0 +1,18 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Delete Booking #{{ booking.pk }} | PawPoint{% endblock %}
+{% block description %}Confirm deleting a booking at PawPoint.{% endblock %}
+
+{% block content %}
+      <section class="notice">
+        <h1>Delete booking #{{ booking.pk }}?</h1>
+        <p>This will permanently remove the booking for <strong>{{ booking.pet.name }}</strong>
+          ({{ booking.service.name }} on {{ booking.visit_date|date:"j M Y" }}, {{ booking.visit_time|time:"g:i a" }}).
+          This cannot be undone.</p>
+        <form action="{% url 'booking_delete' booking.pk %}" method="post">
+          {% csrf_token %}
+          <button type="submit">Yes, delete</button>
+          <a class="btn" href="{% url 'booking_detail' booking.pk %}">No, keep it</a>
+        </form>
+      </section>
+{% endblock %}

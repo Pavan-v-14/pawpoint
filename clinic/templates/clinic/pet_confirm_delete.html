@@ -1,0 +1,18 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Delete {{ pet.name }} | PawPoint{% endblock %}
+{% block description %}Confirm deleting a pet at PawPoint.{% endblock %}
+
+{% block content %}
+      <section class="notice">
+        <h1>Delete {{ pet.name }}?</h1>
+        <p>This will permanently delete <strong>{{ pet.name }}</strong>
+          {% if visit_count %} and their {{ visit_count }} appointment{{ visit_count|pluralize }}{% endif %}.
+          This cannot be undone.</p>
+        <form action="{% url 'pet_delete' pet.pk %}" method="post">
+          {% csrf_token %}
+          <button type="submit">Yes, delete</button>
+          <a class="btn" href="{% url 'pet_list' %}">No, keep it</a>
+        </form>
+      </section>
+{% endblock %}

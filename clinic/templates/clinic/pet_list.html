@@ -1,0 +1,51 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Pets | PawPoint{% endblock %}
+{% block description %}Your pets registered at PawPoint.{% endblock %}
+
+{% block content %}
+      <section>
+        <h1>{% if see_all %}All pets{% else %}My pets{% endif %}</h1>
+        <p>{{ pets|length }} pet{{ pets|length|pluralize }}.
+          {% if not see_all %}<a class="btn" href="{% url 'pet_add' %}">Add a pet</a>{% endif %}</p>
+      </section>
+
+      <section>
+        <div style="overflow-x:auto">
+        <table>
+          <caption>Registered pets</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Species</th>
+              <th scope="col">Breed</th>
+              <th scope="col" class="num">Age</th>
+              <th scope="col">Sex</th>
+              {% if see_all %}<th scope="col">Owner</th>{% endif %}
+              <th scope="col" class="num">Visits</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in pets %}
+            <tr>
+              <th scope="row">{{ p.name }}</th>
+              <td>{{ p.get_species_display }}</td>
+              <td>{{ p.breed|default:"-" }}</td>
+              <td class="num">{% if p.age_years is not None %}{{ p.age_years }}{% else %}-{% endif %}</td>
+              <td>{{ p.get_sex_display|default:"-" }}</td>
+              {% if see_all %}<td>{{ p.owner.username }}</td>{% endif %}
+              <td class="num">{{ p.visit_count }}</td>
+              <td>
+                <a href="{% url 'pet_edit' p.pk %}">Edit</a> |
+                <a href="{% url 'pet_delete' p.pk %}">Delete</a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="{% if see_all %}8{% else %}7{% endif %}">No pets yet.{% if not see_all %} <a href="{% url 'pet_add' %}">Add your first pet.</a>{% endif %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        </div>
+      </section>
+{% endblock %}

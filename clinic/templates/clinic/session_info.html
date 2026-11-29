@@ -1,0 +1,59 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Session Info | PawPoint{% endblock %}
+{% block description %}What PawPoint stores in your session and cookies.{% endblock %}
+
+{% block content %}
+      <section>
+        <h1>Session and cookie information</h1>
+        <p>A <strong>session</strong> keeps data on the server and gives the browser only a key (a cookie).
+          A <strong>cookie</strong> keeps small pieces of data in the browser itself.</p>
+      </section>
+
+      <section class="session-box">
+        <h2>Your session</h2>
+        <dl>
+          <dt>Session key (shortened)</dt><dd>{{ session_key|default:"No session yet. Open the home page first." }}</dd>
+          <dt>Stored in</dt><dd>{{ engine }} (the django_session table)</dd>
+          <dt>Session cookie name</dt><dd>{{ cookie_name }}</dd>
+          <dt>Expires</dt>
+          <dd>{% if browser_close %}when the browser is closed{% else %}in {{ expiry_age }} seconds{% endif %}</dd>
+        </dl>
+
+        <table>
+          <caption>Data stored in the session</caption>
+          <thead><tr><th scope="col">Key</th><th scope="col">Value</th></tr></thead>
+          <tbody>
+            {% for key, value in items %}
+            <tr><th scope="row">{{ key }}</th><td>{{ value }}</td></tr>
+            {% empty %}
+            <tr><td colspan="2">Nothing is stored yet. Open the home page first.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <form action="{% url 'session_flush' %}" method="post" class="inline-form">
+          {% csrf_token %}
+          <button type="submit">Clear session (also logs you out)</button>
+        </form>
+      </section>
+
+      <section class="session-box">
+        <h2>Your cookies for this site</h2>
+        <table>
+          <caption>Cookies sent by your browser</caption>
+          <thead><tr><th scope="col">Name</th><th scope="col">Value</th></tr></thead>
+          <tbody>
+            {% for name, value in cookies %}
+            <tr><th scope="row">{{ name }}</th><td>{{ value }}</td></tr>
+            {% empty %}
+            <tr><td colspan="2">No cookies yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p class="hint">The last_visit cookie remembers your previous visit for 30 days.</p>
+        <form action="{% url 'cookie_clear' %}" method="post" class="inline-form">
+          {% csrf_token %}
+          <button type="submit">Delete last-visit cookie</button>
+        </form>
+      </section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}My Dashboard | PawPoint{% endblock %}
+{% block description %}Your PawPoint customer dashboard.{% endblock %}
+
+{% block content %}
+      <section>
+        <h1>Welcome, {{ user.username }}</h1>
+        <h2>Customer dashboard</h2>
+        <p>You have customer access: you can add your pets, book appointments and manage your own records.</p>
+        <ul class="stats">
+          <li><strong>{{ pet_total }}</strong> pet{{ pet_total|pluralize }}</li>
+          <li><strong>{{ booking_total }}</strong> appointment{{ booking_total|pluralize }}</li>
+          <li><strong>{{ upcoming_total }}</strong> upcoming</li>
+        </ul>
+        <p>
+          <a class="btn" href="{% url 'pet_list' %}">My pets</a>
+          <a class="btn" href="{% url 'appointment' %}">Book an appointment</a>
+          <a class="btn" href="{% url 'booking_list' %}">My bookings</a>
+          <a class="btn" href="{% url 'document_list' %}">My documents</a>
+        </p>
+      </section>
+
+      <section>
+        <h2>Your latest appointments</h2>
+        <table>
+          <caption>Most recent first</caption>
+          <thead>
+            <tr><th scope="col">#</th><th scope="col">Pet</th><th scope="col">Service</th><th scope="col">When</th></tr>
+          </thead>
+          <tbody>
+            {% for b in latest %}
+            <tr>
+              <th scope="row"><a href="{% url 'booking_detail' b.pk %}">{{ b.pk }}</a></th>
+              <td>{{ b.pet.name }}</td>
+              <td>{{ b.service.name }}</td>
+              <td>{{ b.visit_date|date:"j M Y" }}, {{ b.visit_time|time:"g:i a" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4">You have no appointments yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+{% endblock %}

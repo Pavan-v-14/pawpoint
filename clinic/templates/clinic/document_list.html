@@ -1,0 +1,48 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Documents | PawPoint{% endblock %}
+{% block description %}Uploaded documents at PawPoint.{% endblock %}
+
+{% block content %}
+      <section>
+        <h1>{% if see_all %}All documents{% else %}My documents{% endif %}</h1>
+        <p>{{ documents|length }} file{{ documents|length|pluralize }}.
+          {% if not see_all %}<a class="btn" href="{% url 'document_upload' %}">Upload a document</a>{% endif %}</p>
+      </section>
+
+      <section>
+        <div style="overflow-x:auto">
+        <table>
+          <caption>Uploaded files</caption>
+          <thead>
+            <tr>
+              <th scope="col">Title</th>
+              <th scope="col">File</th>
+              <th scope="col" class="num">Size</th>
+              {% if see_all %}<th scope="col">Uploaded by</th>{% endif %}
+              <th scope="col">Uploaded</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in documents %}
+            <tr>
+              <th scope="row">{{ d.title }}{% if d.description %}<br><small>{{ d.description }}</small>{% endif %}</th>
+              <td>{{ d.filename }}</td>
+              <td class="num">{{ d.size_display }}</td>
+              {% if see_all %}<td>{{ d.user.username }}</td>{% endif %}
+              <td>{{ d.uploaded_at|date:"j M Y, g:i a" }}</td>
+              <td>
+                <a href="{% url 'document_download' d.pk %}">Download</a> |
+                <a href="{% url 'document_download' d.pk %}?inline=1" target="_blank" rel="noopener">Open</a> |
+                <a href="{% url 'document_delete' d.pk %}">Delete</a>
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="{% if see_all %}6{% else %}5{% endif %}">No documents yet.{% if not see_all %} <a href="{% url 'document_upload' %}">Upload the first one.</a>{% endif %}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        </div>
+      </section>
+{% endblock %}

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/
+staticfiles/
+media/
+# Remove the next line if your teacher wants db.sqlite3 in the repository.
+db.sqlite3

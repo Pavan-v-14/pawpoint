@@ -1,0 +1,66 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Admin Dashboard | PawPoint{% endblock %}
+{% block description %}PawPoint administrator dashboard.{% endblock %}
+
+{% block content %}
+      <section>
+        <h1>Welcome, {{ user.username }}</h1>
+        <h2>Administrator dashboard</h2>
+        <p>You have administrator access: you can manage services, doctors, users and every booking, pet and document.</p>
+        <ul class="stats">
+          <li><strong>{{ user_total }}</strong> user{{ user_total|pluralize }}</li>
+          <li><strong>{{ admin_total }}</strong> admin{{ admin_total|pluralize }}</li>
+          <li><strong>{{ customer_total }}</strong> customer{{ customer_total|pluralize }}</li>
+          <li><strong>{{ pet_total }}</strong> pet{{ pet_total|pluralize }}</li>
+          <li><strong>{{ booking_total }}</strong> appointment{{ booking_total|pluralize }}</li>
+          <li><strong>{{ service_total }}</strong> service{{ service_total|pluralize }}</li>
+          <li><strong>{{ vet_total }}</strong> doctor{{ vet_total|pluralize }}</li>
+        </ul>
+        <p>
+          <a class="btn" href="{% url 'service_manage' %}">Manage services</a>
+          <a class="btn" href="{% url 'vet_manage' %}">Manage doctors</a>
+          <a class="btn" href="{% url 'booking_list' %}">All appointments</a>
+          <a class="btn" href="{% url 'pet_list' %}">All pets</a>
+          <a class="btn" href="{% url 'document_list' %}">All documents</a>
+          {% if user.is_staff %}<a class="btn" href="/admin/">Django admin site</a>{% endif %}
+        </p>
+      </section>
+
+      <section>
+        <h2 id="users">Users</h2>
+        <p><a class="btn" href="{% url 'user_add' %}">Add a user</a></p>
+        <div style="overflow-x:auto">
+        <table>
+          <caption>All registered users</caption>
+          <thead>
+            <tr>
+              <th scope="col">Username</th>
+              <th scope="col">Email</th>
+              <th scope="col">Role</th>
+              <th scope="col" class="num">Bookings</th>
+              <th scope="col">Joined</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <th scope="row">{{ row.user.username }}</th>
+              <td>{{ row.user.email|default:"-" }}</td>
+              <td>{{ row.role }}{% if row.is_main %} (main admin){% endif %}</td>
+              <td class="num">{{ row.booking_count }}</td>
+              <td>{{ row.user.date_joined|date:"j M Y" }}</td>
+              <td>
+                {% if row.can_manage %}
+                <a href="{% url 'user_edit' row.user.pk %}">Edit</a>{% if row.user.pk != user.pk %} |
+                <a href="{% url 'user_delete' row.user.pk %}">Delete</a>{% endif %}
+                {% else %}Protected{% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        </div>
+      </section>
+{% endblock %}

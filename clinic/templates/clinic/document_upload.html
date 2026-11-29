@@ -1,0 +1,41 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Upload a Document | PawPoint{% endblock %}
+{% block description %}Upload a vaccination card, report or photo for your pet.{% endblock %}
+
+{% block content %}
+      <section>
+        <h1>Upload a document</h1>
+        <p>Upload a vaccination card, medical report or photo for your pet.</p>
+
+        {# enctype="multipart/form-data" is required, otherwise the file is not sent #}
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <fieldset>
+            <legend>File details</legend>
+
+            <div class="field">
+              <label for="id_title">Title <span class="required">*</span></label>
+              {{ form.title }}
+              {% for e in form.title.errors %}<p class="error-msg">{{ e }}</p>{% endfor %}
+            </div>
+            <div class="field">
+              <label for="id_description">Description</label>
+              {{ form.description }}
+              {% for e in form.description.errors %}<p class="error-msg">{{ e }}</p>{% endfor %}
+            </div>
+            <div class="field">
+              <label for="id_file">File <span class="required">*</span></label>
+              {{ form.file }}
+              {% for e in form.file.errors %}<p class="error-msg">{{ e }}</p>{% endfor %}
+              <p class="hint">Allowed: PDF, JPG, PNG, DOC, DOCX, TXT. Maximum size 5 MB.</p>
+            </div>
+          </fieldset>
+
+          <p>
+            <button type="submit">Upload</button>
+            <a class="btn" href="{% url 'document_list' %}">Cancel</a>
+          </p>
+        </form>
+      </section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Access Denied | PawPoint{% endblock %}
+{% block description %}You do not have permission to open this page.{% endblock %}
+
+{% block content %}
+      <section class="notice">
+        <h1>Access denied</h1>
+        <p>You do not have permission to open this page.</p>
+        {% if user.is_authenticated and not user_role %}
+        <p>Your account has no role yet. Ask an administrator to add it to the Customer group.</p>
+        {% endif %}
+        <p><a class="btn" href="{% url 'index' %}">Go home</a></p>
+      </section>
+{% endblock %}

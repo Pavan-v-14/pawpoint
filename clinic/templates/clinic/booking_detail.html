@@ -1,0 +1,34 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Booking #{{ booking.pk }} | PawPoint{% endblock %}
+{% block description %}Details of booking {{ booking.pk }} at PawPoint.{% endblock %}
+
+{% block content %}
+      <section class="summary">
+        <h1>Booking #{{ booking.pk }}</h1>
+        <dl>
+          <dt>Owner</dt><dd>{{ booking.pet.owner.get_full_name|default:booking.pet.owner.username }}</dd>
+          <dt>Email</dt><dd>{{ booking.pet.owner.email|default:"-" }}</dd>
+          <dt>Contact phone</dt><dd>{{ booking.contact_phone }}</dd>
+          <dt>Pet</dt>
+          <dd>{{ booking.pet.name }} ({{ booking.pet.get_species_display }}{% if booking.pet.breed %}, {{ booking.pet.breed }}{% endif %}{% if booking.pet.sex %}, {{ booking.pet.get_sex_display }}{% endif %}{% if booking.pet.age_years is not None %}, {{ booking.pet.age_years }} yrs{% endif %})</dd>
+          <dt>Service</dt><dd>{{ booking.service.name }}</dd>
+          <dt>Vet</dt><dd>{{ booking.vet.name|default:"No preference" }}</dd>
+          <dt>When</dt><dd>{{ booking.visit_date|date:"l, j F Y" }}, {{ booking.visit_time|time:"g:i a" }}</dd>
+          <dt>Estimated fee</dt><dd>&#8377;{{ booking.service.fee|floatformat:"-2" }}</dd>
+          <dt>Status</dt><dd>{{ booking.display_status }}</dd>
+          <dt>Notes</dt><dd>{{ booking.notes|default:"None" }}</dd>
+          <dt>Reminders</dt><dd>{{ booking.reminders|yesno:"Yes,No" }}</dd>
+          <dt>Booked on</dt><dd>{{ booking.created_at|date:"j M Y, g:i a" }}</dd>
+        </dl>
+        <p>
+          {% if is_admin_user or booking.customer_can_change %}<a class="btn" href="{% url 'booking_edit' booking.pk %}">Edit</a>{% endif %}
+          {% if booking.status == 'Booked' and is_admin_user or booking.customer_can_change %}<a class="btn" href="{% url 'booking_cancel' booking.pk %}">Cancel appointment</a>{% endif %}
+          {% if is_admin_user %}<a class="btn" href="{% url 'booking_delete' booking.pk %}">Delete</a>{% endif %}
+          <a class="btn" href="{% url 'booking_list' %}">All bookings</a>
+        </p>
+        {% if not is_admin_user and not booking.customer_can_change %}
+        <p class="hint">This appointment can no longer be changed or cancelled online. Call the clinic if you need help.</p>
+        {% endif %}
+      </section>
+{% endblock %}

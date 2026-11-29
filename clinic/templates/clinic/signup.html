@@ -1,0 +1,17 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Sign Up | PawPoint{% endblock %}
+{% block description %}Create a PawPoint account to book and manage appointments.{% endblock %}
+
+{% block content %}
+      <section>
+        <h1>Create an account</h1>
+        <p>New accounts get the <strong>Customer</strong> role.</p>
+        <form method="post">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit">Sign up</button>
+        </form>
+        <p>Already registered? <a href="{% url 'login' %}">Login</a></p>
+      </section>
+{% endblock %}

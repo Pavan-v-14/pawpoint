@@ -1,0 +1,17 @@
+{% extends 'clinic/base.html' %}
+
+{% block title %}Delete Document | PawPoint{% endblock %}
+{% block description %}Confirm deleting a document at PawPoint.{% endblock %}
+
+{% block content %}
+      <section class="notice">
+        <h1>Delete this document?</h1>
+        <p>This will permanently delete <strong>{{ document.title }}</strong> ({{ document.filename }}).
+          The file will be removed from the server. This cannot be undone.</p>
+        <form action="{% url 'document_delete' document.pk %}" method="post">
+          {% csrf_token %}
+          <button type="submit">Yes, delete</button>
+          <a class="btn" href="{% url 'document_list' %}">No, keep it</a>
+        </form>
+      </section>
+{% endblock %}
